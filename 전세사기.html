@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>전세사기 기본 상식 테스트</title>
+
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #e35050; 
+            margin-bottom: 25px;
+        }
+
+        #question-text {
+            font-size: 1.4em;
+            margin-bottom: 30px;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .option-button {
+            background-color: #e0e0e0;
+            border: none;
+            padding: 15px;
+            font-size: 1em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            text-align: left;
+        }
+
+        .option-button:hover {
+            background-color: #d1d1d1;
+        }
+
+        .option-button:active {
+            transform: scale(0.98);
+        }
+
+        .button {
+            background-color: #e35050; 
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background-color 0.3s;
+        }
+
+        .button:hover {
+            background-color: #c94040;
+        }
+
+        #result-section {
+            padding: 20px;
+            border: 1px solid #e35050;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+
+        #result-text {
+            font-size: 1.2em;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>전세사기 기본 상식 테스트</h1>
+
+        <div id="quiz-section">
+            <h2 id="question-text">여기에 질문이 표시됩니다.</h2>
+            <div id="options-container" class="options-container">
+            </div>
+        </div>
+
+        <div id="result-section" style="display: none;">
+            <h2>당신의 결과는...</h2>
+            <p id="result-text">결과 내용이 여기에 표시됩니다.</p>
+            <button id="restart-button" class="button">다시 시작</button>
+        </div>
+    </div>
+
+    <script>
+        // ⭐⭐⭐ 고객님이 찾아주신 GOOGLE FORMS 정보 ⭐⭐⭐
+        const GOOGLE_FORM_URL = 'https://docs.google.com/forms/u/0/d/19b3WLFlwEfVYyOp3v4sdMMcjo5LtEQLPwSZ2vRIE3YM/formResponse';
+        const SCORE_FIELD_NAME = 'entry.843685869';
+        // ---------------------------------------------
+
+        // 테스트 질문 데이터
+        const questions = [
+            {
+                question: "전세 계약 시, 등기부등본에서 근저당권 설정 등 주택의 권리 관계를 확인하는 항목은 무엇인가요?",
+                options: [
+                    { text: "갑구 (소유권에 관한 사항)", value: "X" },
+                    { text: "을구 (소유권 외의 권리에 관한 사항)", value: "O" },
+                    { text: "표제부 (부동산의 표시)", value: "X" }
+                ],
+                answer: "을구 (소유권 외의 권리에 관한 사항)"
+            },
+            {
+                question: "집주인 대신 대리인과 계약할 때, 가장 중요한 확인 서류는 무엇인가요?",
+                options: [
+                    { text: "대리인의 가족관계증명서", value: "X" },
+                    { text: "집주인의 인감증명서가 첨부된 위임장", value: "O" },
+                    { text: "대리인의 재산세 납부 내역서", value: "X" }
+                ],
+                answer: "집주인의 인감증명서가 첨부된 위임장"
+            },
+            { 
+                question: "월세·전세 시세보다 터무니없이 싼 매물이 왜 위험한지 알고 있는가?",
+                options: [
+                    { text: "주택에 이미 과도한 대출(근저당)이 설정되어 있을 가능성이 높기 때문에", value: "O" },
+                    { text: "집주인이 너무 착해서 빨리 세입자를 구하려는 것일 뿐이기 때문에", value: "X" },
+                    { text: "공인중개사가 수수료를 많이 받으려 속임수를 쓰는 것이기 때문에", value: "X" }
+                ],
+                answer: "주택에 이미 과도한 대출(근저당)이 설정되어 있을 가능성이 높기 때문에"
+            }
+        ];
+
+        // 결과 유형 정의 (점수에 따른 등급)
+        const results = {
+            "A": "전세 사기에 대해 매우 잘 알고 계시네요! 안전한 계약 전문가입니다.", 
+            "B": "기본적인 상식은 있으시지만, 몇 가지 놓친 부분이 있습니다. 핵심 서류 확인에 주의하세요.", 
+            "C": "전세 사기 위험에 노출될 수 있습니다. 계약 전 반드시 관련 정보를 숙지해야 합니다." 
+        };
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        // DOM 요소 가져오기
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const quizSection = document.getElementById('quiz-section');
+        const resultSection = document.getElementById('result-section');
+        const resultText = document.getElementById('result-text');
+        const restartButton = document.getElementById('restart-button');
+
+        // 테스트 시작/다음 질문 표시 함수
+        function displayQuestion() {
+            const currentQuestion = questions[currentQuestionIndex];
+            questionText.textContent = `Q${currentQuestionIndex + 1}. ${currentQuestion.question}`;
+            optionsContainer.innerHTML = '';
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option.text;
+                button.classList.add('option-button');
+                button.addEventListener('click', () => handleAnswer(option.text, currentQuestion.answer));
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        // 사용자 답변 처리 함수
+        function handleAnswer(selectedAnswer, correctAnswer) {
+            if (selectedAnswer === correctAnswer) {
+                score++;
+            } 
+
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < questions.length) {
+                displayQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        // 최종 결과 계산 및 표시 + 전송 함수
+        function showResult() {
+            quizSection.style.display = 'none';
+            resultSection.style.display = 'block';
+
+            let grade;
+            const totalQuestions = questions.length;
+            
+            // 점수에 따른 등급 결정 로직
+            if (score === totalQuestions) {
+                grade = "A";
+            } else if (score >= 2) { 
+                grade = "B";
+            } else {
+                grade = "C";
+            }
+
+            const resultDescription = results[grade];
+            resultText.textContent = `당신은 ${totalQuestions} 문제 중 ${score} 문제를 맞혔습니다. \n\n 등급: ${grade} \n\n ${resultDescription}`;
+
+            // ⭐ Google Forms로 결과 전송 로직 ⭐
+            const finalResultData = `정답 수: ${score}/${totalQuestions}, 등급: ${grade}`;
+            const data = new FormData();
+            data.append(SCORE_FIELD_NAME, finalResultData);
+
+            fetch(GOOGLE_FORM_URL, {
+                method: 'POST',
+                mode: 'no-cors', // 프론트엔드에서 서버 없이 전송하기 위해 사용
+                body: data
+            })
+            .then(() => {
+                console.log('테스트 결과가 Google Forms에 성공적으로 전송되었습니다.');
+            })
+            .catch(error => {
+                console.error('결과 전송 중 오류 발생:', error);
+            });
+        }
+
+        // 다시 시작 버튼 이벤트 리스너
+        restartButton.addEventListener('click', () => {
+            currentQuestionIndex = 0;
+            score = 0;
+            resultSection.style.display = 'none';
+            quizSection.style.display = 'block';
+            displayQuestion();
+        });
+
+        // 페이지 로드 시 테스트 시작
+        displayQuestion();
+    </script>
+</body>
+</html>
